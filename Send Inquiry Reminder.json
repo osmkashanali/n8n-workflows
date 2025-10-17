@@ -1,0 +1,225 @@
+{
+  "name": "Send Inquiry Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        304
+      ],
+      "id": "8a166085-3a88-4141-bc30-af05ea1004a5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        304
+      ],
+      "id": "642027c5-cec8-4d67-ab25-304a722d463d",
+      "name": "Loop Over Items",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        144,
+        320
+      ],
+      "id": "7b3dbccd-9cc4-4ba4-9efb-649c6b103dc2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "792642720597377",
+        "recipientPhoneNumber": "={{ $json.whatsapp_number }}",
+        "textBody": "=Hi {{ $('Replace Me').item.json.Name }}, \n\nWe have send you an order invoice for {{ $('Replace Me').item.json.Description1 }} DUE on {{ $('Replace Me').item.json.DueDate }} and amount RS {{ $('Replace Me').item.json.total_amount }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        544
+      ],
+      "id": "0c6cbce4-ed22-47f2-81b5-06411ed4a409",
+      "name": "Send message",
+      "webhookId": "19869be1-5ea0-4294-b6d5-d0a4d346e64c",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "executeOnce": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "path": "whatsapp-incomming-enquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        784,
+        256
+      ],
+      "id": "9a0777ea-265e-4f4b-8e36-cf5694b114d1",
+      "name": "Webhook",
+      "webhookId": "738a3f79-4806-47f6-b0f9-9dac07137af7"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1024,
+        256
+      ],
+      "id": "4ff05db7-0596-4711-814c-f02acc6cc7c2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incomming-enquiry",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        816,
+        560
+      ],
+      "id": "efaafcd1-5165-4dc1-b404-7bc5d5c79bfa",
+      "name": "Webhook1",
+      "webhookId": "b11816c2-89dc-47ee-b67a-b218a07bf945"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the original field\nconst rawNumbers = $json.Contact_No || \"\";\nconst phoneCC = $json.phone_cc || \"\";\n\n// Helper: validate WhatsApp mobile number (basic E.164 check)\nfunction isValidMobile(num) {\n  const digits = num.replace(/\\D/g, \"\"); // keep only digits\n  // Example rule: must start with 3 (Pakistani mobile after country code) and 12–15 digits total\n  return digits.length >= 12 && digits.length <= 15 && digits.startsWith(phoneCC + \"3\");\n}\n\n// Split by comma, trim, prepend phoneCC, validate\nconst numbers = rawNumbers\n  .split(\",\")\n  .map(num => (phoneCC + num.trim()).replace(/\\s+/g, \"\"))\n  .filter(isValidMobile);\n\n// Pick the first valid mobile number only\nconst mobileNumber = numbers.length > 0 ? numbers[0] : null;\n\n// Save back into JSON\n$json.whatsapp_number = mobileNumber;\n\nreturn $json;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        544
+      ],
+      "id": "fe761372-b55e-4b11-ab1b-ac99392e7fb4",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT inq.*, c.Name, c.Contact_No, c.phone_cc\nFROM inquiries as inq\n  JOIN customers as c ON c.Email = inq.Email\nWHERE DATE(inq.DueDate) = CURDATE() AND inq.DueDate != \"0000-00-00\" AND inq.Invoice_Paid = 0\nORDER BY inq.DueDate;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -368,
+        304
+      ],
+      "id": "7100ab61-f1be-44c0-a10a-ecaf695c8a75",
+      "name": "Execute a SQL query"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ec80b465-b3cd-4489-82ca-46356aa74765",
+  "meta": {
+    "instanceId": "efd627ff630ebdc3d8bb07a86003c8e60bc81491e61b71d5488b6167f233577f"
+  },
+  "id": "o3qu8xUALrCVokjq",
+  "tags": []
+}

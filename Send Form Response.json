@@ -1,0 +1,215 @@
+{
+  "name": "Send Form Response",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Demo Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "ignoreBots": true
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "2f0f0816-8a26-4177-9a37-ceb1f0dc615b",
+      "name": "On form submission",
+      "webhookId": "4c2d4411-9188-4562-b5b1-a69007d487b2"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Form Demo",
+        "message": "=Thankyou for filling this form {{ $json.Name }}. we will contact you sortly.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "d7148d53-64ab-4969-b67e-19c164b61a3e",
+      "name": "Send a message",
+      "webhookId": "e90ef363-725e-4e5c-947a-8d0bc3ee7bb3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zsTdwbNzH40OdD3W",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1toXR8nN6NvwI82A0NfWJN09TWpfFrI-uyMS2Z8cSU20",
+          "mode": "list",
+          "cachedResultName": "Lead Form N8N",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1toXR8nN6NvwI82A0NfWJN09TWpfFrI-uyMS2Z8cSU20/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1toXR8nN6NvwI82A0NfWJN09TWpfFrI-uyMS2Z8cSU20/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Contact Number": "={{ $('On form submission').item.json.Phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact Number",
+              "displayName": "Contact Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        48,
+        0
+      ],
+      "id": "a82da407-1fdd-4f60-9ddf-e1e2cb9d9399",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Jf0MRSOqcuZ8n38A",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U07BUNPMWAX",
+          "mode": "list",
+          "cachedResultName": "muhammad"
+        },
+        "text": "=Name: {{ $json.Name }}\nEmail: {{ $json.Email }}\nContact: {{ $json['Contact Number'] }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        256,
+        0
+      ],
+      "id": "fad26cdd-3004-4711-93a7-2a2a3e6e698c",
+      "name": "Send a message2",
+      "webhookId": "3e217837-d21f-4a20-b7e6-9d9f80d2f3f0",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "db12CYMrAQyLCwhN",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "109a1e95-09e2-4c48-8df1-79db890c974c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "efd627ff630ebdc3d8bb07a86003c8e60bc81491e61b71d5488b6167f233577f"
+  },
+  "id": "b2bgwHC3G482RaTS",
+  "tags": []
+}

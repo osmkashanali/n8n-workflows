@@ -1,0 +1,396 @@
+{
+  "name": "Premium Users WhatsApp Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "check-proposal-status",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        176
+      ],
+      "id": "824a07cd-8a7a-4e19-91e9-d780b37204c6",
+      "name": "Webhook",
+      "webhookId": "4b8590e7-7db6-4e1f-99ab-975300ae7df3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the original field\nconst rawNumbers = $json.user_wa_number.replace(\" \",\"\") || \"\";\n\n// Helper: validate WhatsApp mobile number (Pakistani E.164 format)\nfunction isValidMobile(num) {\n  const digits = num.replace(/\\D/g, \"\"); // keep only digits\n  // Must start with +923 and be exactly 13 digits long\n  return digits.startsWith(\"923\") && digits.length === 12;\n}\n\n// Normalize, clean and validate\nconst numbers = rawNumbers\n  .split(/\\s+|,|\\n/) // split by comma, space, or new line\n  .map(num => num.replace(/\\D/g, \"\")) // remove all non-digits\n  .map(num => {\n    if (num.startsWith(\"92\")) return \"+\" + num;\n    if (num.startsWith(\"3\")) return \"+92\" + num;\n    return null;\n  })\n  .filter(Boolean)\n  .filter(num => isValidMobile(num.replace(\"+\", \"\")));\n\n// Pick the first valid number or null\nconst mobileNumber = numbers.length > 0 ? numbers[0] : null;\n\n// Save back into JSON\n$json.whatsapp_number = mobileNumber;\n\nreturn $json;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        688
+      ],
+      "id": "8a8dfbfd-5935-49a3-9c68-b78c4e12cb3b",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -256,
+        672
+      ],
+      "id": "c92e5435-1e5a-4527-93cc-14ccc1f0633b",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        272,
+        688
+      ],
+      "id": "27aeabbf-e527-4118-8895-2ec3407da751"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5736629-2dc4-47ae-8448-7a86e5ba8935",
+              "name": "whatsapp_number",
+              "value": "+923103613602",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        688
+      ],
+      "id": "13257f3d-b435-4bb7-9419-7c1e5e80117e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        -256
+      ],
+      "id": "b09ed214-02ac-4b03-9c58-70ec73a79d8b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incomming2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "eaf1a058-dbca-4bbe-86e5-dedeb558a01e",
+      "name": "Webhook1",
+      "webhookId": "b11816c2-89dc-47ee-b67a-b218a07bf945"
+    },
+    {
+      "parameters": {
+        "path": "whatsapp-incomming2",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -256
+      ],
+      "id": "b49ff99e-426c-4309-ab1e-436effe47bee",
+      "name": "Webhook2",
+      "webhookId": "738a3f79-4806-47f6-b0f9-9dac07137af7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.msg }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a WhatsApp message formatter.  \nReformat the given proposal text into a clean, structured, and visually appealing WhatsApp message.  \nFollow these rules strictly:  \n\n1. Preserve all important details (links, candidate info, family details, requirements).  \n2. Use proper line breaks for readability.  \n3. Replace broken/garbled emojis (ðŸ”·) with ✅ or 🔹 for section headers.  \n4. Bold all section titles using WhatsApp Markdown (*...*).  \n5. Keep reference codes (e.g., UKM-B-521) exactly as provided.  \n6. Remove extra symbols, duplicate dots, and unnecessary escape characters (\\n, ..).  \n7. Maintain professional tone – clear and easy to scan quickly.  \n8. Output must be directly ready to send in WhatsApp.  \n\nExample Transformation:  \n\nInput:  \nNew Approved Proposal here are the details and link of the proposal.\\n\\nLink:\\nhttps://premium.hk-portal.com/search-by-code.php?search=UK-16\\n\\nDetails:\\n\\n*Settled Educated Decent Smart Arain Sunni Boy. Lahore*\\nRef: UKM-B-521\\n------------------------------\\nðŸ”· *Candidate's Info.* ðŸ”·  \\n-Gender: Male\\n-Marital status: Single ...\n\nOutput:  \n📢 *New Approved Proposal*  \n\n🔗 *Link:*  \nhttps://premium.hk-portal.com/search-by-code.php?search=UK-16 \n\n\n🔗 *Profile Image:*\nhttps://premium.hk-portal.com/search-by-code.php?search=UK-16\n\n\n📌 *Details:*  \n*Settled Educated Decent Smart Arain Sunni Boy – Lahore*  \nRef: UKM-B-521  \n\n✅ *Candidate's Info*  \n- Gender: Male  \n- Marital Status: Single  \n- Date of Birth: Oct/1993  \n- Height: 5.7+  \n- Education: Fsc  \n- Monthly Income: Rs. 2 Lac+  \n- Source of Income: Own Business (Urdu Bazar)  \n- Sect: Sunni  \n- Cast: Arain  \n\n✅ *Family Details*  \n- Father’s Profession: Businessman  \n- Mother’s Profession: Housewife  \n- Siblings:  \n   (1) Sister – Married  \n   (2) Candidate  \n   (3) Sister – Single  \n\n✅ *Residence Details*  \n- House: Own (12 Marlas)  \n- Location: Johar Town  \n- Home City: Lahore  \n- Nationality: Pakistani  \n\n✅ *Requirements*  \n- Marital Status: Single  \n- Age: 19 to 25 yrs  \n- Height: 5.2 – 5.5  \n- Education: At least Graduation  \n- Sect: Sunni  \n- Cast: Arain Only  \n- Area: Posh Area Only  \n- City: Lahore Only  \n\n📌 *Additional Details:*  \nHonest, Educated, Decent & Small Family\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        592,
+        176
+      ],
+      "id": "6f3a5261-f9ce-436e-a326-a180ead6a2fd",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        368
+      ],
+      "id": "6d104e83-087b-4664-8131-ec6c786c515e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JctydMnog3gwfCJm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "32a1799b-20b1-4789-b6cd-56be50cbeea0",
+              "name": "msg",
+              "value": "=New Approved Proposal here are the details and link of the proposal.\n\nLink:\nhttps://premium.hk-portal.com/search-by-code.php?search={{ $('Get Approved Proposal').item.json.proposal_search_id }}\n\n🔗 *Profile Image:*\nhttps://premium.hk-portal.com/{{ $json.proposal_picture_link }}\n\nDetails:\n\n{{ $('Get Approved Proposal').item.json.proposal_profile }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ],
+      "id": "809c2ddf-f744-40c9-b090-dd17085b2de9",
+      "name": "Message1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "792642720597377",
+        "recipientPhoneNumber": "={{ $json.whatsapp_number }}",
+        "textBody": "={{ $('Basic LLM Chain1').item.json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        992,
+        688
+      ],
+      "id": "7ee94705-2ca8-480a-9414-1f7bcca31a80",
+      "name": "Send message",
+      "webhookId": "6f509a36-0ca6-400b-bd0e-e1c1fb0d1e90",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM proposals where proposal_id = {{ $json.body.id }} AND proposal_approve = 1 LIMIT 1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -16,
+        176
+      ],
+      "id": "4d318f79-eb3f-45cb-9ef4-a63f428b6041",
+      "name": "Get Approved Proposal",
+      "credentials": {
+        "mySql": {
+          "id": "bYNxUHzPluSTEKYg",
+          "name": "hk_portal DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select user_wa_number from users where user_login_status = 1 AND user_status_type = \"premium\" AND user_type = \"user\" AND user_status = 1 limit 1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1008,
+        384
+      ],
+      "id": "603703e5-315f-441e-94f3-25ba66d893ce",
+      "name": "Get Premium Users Whatsapp number",
+      "credentials": {
+        "mySql": {
+          "id": "bYNxUHzPluSTEKYg",
+          "name": "hk_portal DB"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Proposal": {
+      "main": [
+        [
+          {
+            "node": "Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Get Premium Users Whatsapp number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Premium Users Whatsapp number": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bdf3008d-019f-4d50-97e8-56c7cb5fa1c7",
+  "meta": {
+    "instanceId": "efd627ff630ebdc3d8bb07a86003c8e60bc81491e61b71d5488b6167f233577f"
+  },
+  "id": "jI6BGjQJPAqMpBjn",
+  "tags": []
+}

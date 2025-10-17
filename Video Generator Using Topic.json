@@ -1,0 +1,694 @@
+{
+  "name": "Video Generator Using Topic",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        384
+      ],
+      "id": "bb318403-0497-45aa-b510-76e51e3b3cab",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=OUTPUT RULES:\n\n* Return ONLY one single-line string.\n* Do NOT use any quotation marks ( ' \" ’ “ \\` ) anywhere.\n* Do NOT include markdown, headings, lists, or code fences.\n* Replace all line breaks and tabs with single spaces.\n* Collapse multiple spaces to one; trim leading/trailing spaces.\n* Max 1000 characters\n\nShot in extreme macro perspective, a minimalist warm-toned bedroom with soft daylight spilling from a right-side window and gentle shadows on cream walls. On a low platform sits a hyper-real bed entirely made of {{ $json.Topic }}s; the surface shows material-true texture and behavior of {{ $json.Topic }}; two matching pillows formed from {{ $json.Topic }} display clean specular highlights; a thin {{ $json.Topic }} blanket lifts, stretches, and settles with realistic deformation. A young woman in cream satin pajamas enters from the left, lifts the {{ $json.Topic }} blanket with both hands, then slowly slides under it and lies on her back in a sleeping position; the {{ $json.Topic }} mattress deforms accurately around her body as the blanket settles and hugs her outline; subtle residual motion travels across the {{ $json.Topic }} surface and a tiny residue consistent with {{ $json.Topic }} physics forms at the bed edge. Camera language: start on a 45° close-up of the {{ $json.Topic }} surface with shallow depth of field to show micro-details; slow push-in as the blanket is lifted; cut to a tighter macro on the deformation as she slides in; brief top-down macro of the blanket drape; finish on a calm locked-off close-up of pillow compression and faint ripples. Lighting: warm key from the window, soft bounce fill from camera-left, gentle roll-off on highlights; keep reflections clean to emphasize the natural sheen/texture of {{ $json.Topic }}. Material physics: physically correct behavior for {{ $json.Topic }} (soft-body, rigid, viscous, or granular as appropriate); blanket integrates back into the {{ $json.Topic }} surface without artifacts or mess unless inherent to {{ $json.Topic }}. ASMR sound design only (no music, no voices): layered, material-specific foley derived from {{ $json.Topic }}—choose cues that match its nature (e.g., sticky pulls, soft sloshes, gentle creaks, crisp clinks, muted flaps, fine rustles, tiny bubble pops); map actions to sounds—blanket lift = initial tension/release cue, sliding under = sustained movement cue + body-responsive deformation, blanket settling = soft closure cue, pillow compression = localized texture cue, residual motion = faint decay. Color palette: tones faithful to {{ $json.Topic }}; keep whites neutral and avoid color cast on skin. On-screen caption (minimal, small, bottom-center): \"Would you sleep in this bed?\" Export intent: clean room tone aside from {{ $json.Topic }} foley.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        336
+      ],
+      "id": "ea3983b8-8150-4ad0-8d62-6fb9e0e9b02a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        608
+      ],
+      "id": "2e5d8c94-0757-4fd0-bdbc-8a5e1301b645",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JctydMnog3gwfCJm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "cc971993-6b2c-4e51-8e08-24fd134bb0fb",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab5d2458-6919-4d8d-80f0-eb3cbcea6299",
+      "name": "Webhook",
+      "webhookId": "cc971993-6b2c-4e51-8e08-24fd134bb0fb"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.code_challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8f519007-5671-4207-a3b5-7cb17f1dcb8a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cc971993-6b2c-4e51-8e08-24fd134bb0fb",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "b4b97948-d6d8-4f1f-8b56-e5797d7b6bc6",
+      "name": "Webhook1",
+      "webhookId": "cc971993-6b2c-4e51-8e08-24fd134bb0fb"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats",
+          "mode": "list",
+          "cachedResultName": "Viral Short Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "waiting for processing"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        240,
+        336
+      ],
+      "id": "37d47a0c-596f-4730-89b4-5e119e9b2a1c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Jf0MRSOqcuZ8n38A",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats",
+          "mode": "list",
+          "cachedResultName": "Viral Short Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $json.Topic }}",
+            "Status": "processing"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        448,
+        336
+      ],
+      "id": "fa0b9f7c-6ae6-433f-8e52-2b910cf4059b",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Jf0MRSOqcuZ8n38A",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://runwayml.p.rapidapi.com/generate/text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "runwayml.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "7728a1f655mshd54cfafb509aa95p17de79jsna092088d051a"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text_prompt",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "model",
+              "value": "gen3"
+            },
+            {
+              "name": "width",
+              "value": "1344"
+            },
+            {
+              "name": "height",
+              "value": "768"
+            },
+            {
+              "name": "motion",
+              "value": "5"
+            },
+            {
+              "name": "seed",
+              "value": "0"
+            },
+            {
+              "name": "callback_url"
+            },
+            {
+              "name": "time",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        336
+      ],
+      "id": "fb862dfe-a5ab-4c13-89cd-fa974b4d4267",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "Task is in queue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b56465c5-04a6-4fea-97fe-5b493d26bc08"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0c9ad3c1-fb95-490e-8e52-a90d1e1144cc",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8defa20b-80f9-48af-bc99-3b6a72f8cb25",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "submitted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca2bbb1f-a4ed-45d1-8398-6105b749bec6",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "error",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        16
+      ],
+      "id": "ccd1591b-9ac5-42bc-93fa-bcb9765673fc",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "https://runwayml.p.rapidapi.com/status",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "uuid",
+              "value": "={{ $json.uuid }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "runwayml.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "7728a1f655mshd54cfafb509aa95p17de79jsna092088d051a"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        336
+      ],
+      "id": "c7811f14-2b46-4759-8e7b-c3cb85a321a4",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        -224
+      ],
+      "id": "7bba4fb0-60f0-4f3d-86f6-d5172cbd0541",
+      "name": "Wait1",
+      "webhookId": "3a176d02-edbf-4a1a-9706-b454c4dc78cc"
+    },
+    {
+      "parameters": {
+        "errorMessage": "error"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        624
+      ],
+      "id": "08657e6d-4c7d-47ea-b42a-7f29601d6d5c",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats",
+          "mode": "list",
+          "cachedResultName": "Viral Short Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6k9oaJ2dRMPjjjA_Wr8FpEw8OYEJdMtaEPuDgTeats/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Update row in sheet').item.json.Topic }}",
+            "Video": "={{ $('HTTP Request1').item.json.url }}",
+            "Status": "complete"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2192,
+        256
+      ],
+      "id": "8700d5a9-0968-4f00-b826-e5386e1ecc43",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Jf0MRSOqcuZ8n38A",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2070b9ac-a1fa-4089-a263-a527b5d8c1f4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "efd627ff630ebdc3d8bb07a86003c8e60bc81491e61b71d5488b6167f233577f"
+  },
+  "id": "8WH37sKtJAVEPCCY",
+  "tags": []
+}
